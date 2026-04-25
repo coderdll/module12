@@ -1,0 +1,231 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="module-screen">
+    <div class="screen-header">
+        <div>
+            <span class="card-label">Модуль 2</span>
+            <h1>Интеграция и ЕРАФД</h1>
+        </div>
+        <div class="screen-actions">
+            <button class="button-primary button-reset" type="button" id="m2-passport">Паспортизировать ИС K2</button>
+            <button class="button-secondary button-reset" type="button" id="m2-publish">Опубликовать в ЕРАФД</button>
+        </div>
+    </div>
+
+    <div class="module-tabs">
+        <button class="module-tab active button-reset" type="button" data-tab-target="m2-erafd">ЕРАФД</button>
+        <button class="module-tab button-reset" type="button" data-tab-target="m2-k2">Паспортизация K2</button>
+        <button class="module-tab button-reset" type="button" data-tab-target="m2-integration">Интеграция</button>
+        <button class="module-tab button-reset" type="button" data-tab-target="m2-publish-panel">Публикация</button>
+    </div>
+
+    <div class="module-statusbar">
+        <span class="status-chip" id="m2-passport-status">K2 не паспортизирован</span>
+        <span class="status-chip" id="m2-publish-status">ЕРАФД ожидает публикацию</span>
+    </div>
+
+    <section class="module-panel active" id="m2-erafd">
+        <div class="app-panel">
+            <div class="panel-header">
+                <div>
+                    <span class="card-label">Единый реестр</span>
+                    <h2>ЕРАФД</h2>
+                </div>
+            </div>
+            <table class="module-table" id="m2-erafd-table">
+                <thead>
+                    <tr>
+                        <th>Код</th>
+                        <th>Форма</th>
+                        <th>Статус</th>
+                        <th>Показателей</th>
+                        <th>Регистрация</th>
+                        <th>Пакет</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in erafd_forms %}
+                    <tr>
+                        <td>{{ item.code }}</td>
+                        <td>{{ item.name }}</td>
+                        <td><span class="status-chip">{{ item.status }}</span></td>
+                        <td>{{ item.indicator_count }}</td>
+                        <td>{{ item.registration_number or "Ожидает" }}</td>
+                        <td>{{ item.package_code or "Ожидает" }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="module-panel" id="m2-k2">
+        <div class="app-panel">
+            <div class="panel-header">
+                <div>
+                    <span class="card-label">Только K2</span>
+                    <h2>Паспортизация ведомственных ИС</h2>
+                </div>
+                <button class="button-secondary button-reset" type="button" id="m2-add-k2">Добавить ИС</button>
+            </div>
+            <table class="module-table" id="m2-k2-table">
+                <thead>
+                    <tr>
+                        <th>Код</th>
+                        <th>Наименование</th>
+                        <th>API</th>
+                        <th>Статус</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in source_rows %}
+                        {% if 'K2' in row.code %}
+                        <tr>
+                            <td>{{ row.code }}</td>
+                            <td>{{ row.name }}</td>
+                            <td>{{ row.api_endpoint }}</td>
+                            <td><span class="status-chip">{{ row.status }}</span></td>
+                        </tr>
+                        {% endif %}
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="module-panel" id="m2-integration">
+        <div class="app-panel">
+            <div class="panel-header">
+                <div>
+                    <span class="card-label">Интеграционный контур</span>
+                    <h2>K1 → K2 → ЕРАФД → Публикация</h2>
+                </div>
+            </div>
+            <div class="flow-lane">
+                <div class="flow-step">
+                    <strong>K1</strong>
+                    <span>Регистры</span>
+                </div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-step active" id="m2-step-k2">
+                    <strong>K2</strong>
+                    <span>ИС</span>
+                </div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-step" id="m2-step-erafd">
+                    <strong>ЕРАФД</strong>
+                    <span>Реестр</span>
+                </div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-step" id="m2-step-publish">
+                    <strong>Публикация</strong>
+                    <span>Ожидание</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="module-panel" id="m2-publish-panel">
+        <div class="app-grid two-column">
+            <article class="app-panel">
+                <div class="panel-header">
+                    <div>
+                        <span class="card-label">Матрица</span>
+                        <h2>Пересечения ЕРАФД</h2>
+                    </div>
+                </div>
+                <table class="module-table">
+                    <thead>
+                        <tr>
+                            <th>Форма 1</th>
+                            <th>Форма 2</th>
+                            <th>Коэффициент</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in overlap_matrix %}
+                        <tr>
+                            <td>{{ row.left_code }}</td>
+                            <td>{{ row.right_code }}</td>
+                            <td>
+                                <span class="{% if row.requires_consolidation %}warning-chip{% else %}status-chip{% endif %}">
+                                    {{ row.overlap_percent }}%
+                                </span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </article>
+            <article class="app-panel">
+                <div class="panel-header">
+                    <div>
+                        <span class="card-label">Лог</span>
+                        <h2>Публикация</h2>
+                    </div>
+                </div>
+                <div class="mini-list" id="m2-log">
+                    <div class="mini-list-row"><span>ЕРАФД готов к работе</span><span class="mini-meta">demo</span></div>
+                </div>
+            </article>
+        </div>
+    </section>
+</section>
+
+<script>
+(() => {
+  const tabs = document.querySelectorAll('[data-tab-target]');
+  const panels = document.querySelectorAll('.module-panel');
+  tabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      tabs.forEach((item) => item.classList.remove('active'));
+      panels.forEach((panel) => panel.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById(tab.dataset.tabTarget).classList.add('active');
+    });
+  });
+
+  const passportStatus = document.getElementById('m2-passport-status');
+  const publishStatus = document.getElementById('m2-publish-status');
+  const k2Table = document.querySelector('#m2-k2-table tbody');
+  const erafdTable = document.querySelector('#m2-erafd-table tbody');
+  const log = document.getElementById('m2-log');
+
+  function addLog(text) {
+    const row = document.createElement('div');
+    row.className = 'mini-list-row';
+    row.innerHTML = `<span>${text}</span><span class="mini-meta">demo</span>`;
+    log.prepend(row);
+  }
+
+  document.getElementById('m2-passport').addEventListener('click', () => {
+    passportStatus.textContent = 'K2 паспортизирован';
+    passportStatus.className = 'success-chip';
+    document.getElementById('m2-step-k2').classList.add('success');
+    addLog('Паспортизация K2 завершена');
+  });
+
+  document.getElementById('m2-publish').addEventListener('click', () => {
+    publishStatus.textContent = 'Публикация выполнена';
+    publishStatus.className = 'success-chip';
+    document.getElementById('m2-step-erafd').classList.add('success');
+    document.getElementById('m2-step-publish').classList.add('success');
+    document.getElementById('m2-step-publish').querySelector('span').textContent = 'Готово';
+    addLog('Форма опубликована в ЕРАФД');
+  });
+
+  document.getElementById('m2-add-k2').addEventListener('click', () => {
+    const row = document.createElement('tr');
+    row.innerHTML = `
+      <td>SRC-K2-NEW</td>
+      <td>Новая ведомственная ИС</td>
+      <td>https://api.gov/new-k2</td>
+      <td><span class="warning-chip">Черновик</span></td>
+    `;
+    k2Table.appendChild(row);
+    addLog('Добавлена новая ИС K2');
+  });
+})();
+</script>
+{% endblock %}

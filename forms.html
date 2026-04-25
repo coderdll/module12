@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="esep-page-head">
+    <h1>Реестр административных форм</h1>
+    <p>Рабочая зона модуля 1. Здесь методолог видит все формы, их текущий статус, готовность к согласованию и риск консолидации по коэффициенту пересечения.</p>
+</section>
+
+<section class="subnav-strip">
+    <a href="{{ url_for('module_1') }}">Обзор модуля 1</a>
+    <a href="{{ url_for('forms') }}">Реестр форм</a>
+    <a href="{{ url_for('create_form') }}">Создать форму</a>
+    <a href="{{ url_for('indicators') }}">Каталог показателей</a>
+</section>
+
+<section class="page-heading page-heading-compact">
+    <p class="section-kicker">Конструктор</p>
+    <h2>Свод по формам</h2>
+    <p>Таблица собрана в формате, близком к ESEP: в одном месте статус, светофорная оценка и максимальное пересечение с другими формами.</p>
+    <a class="button-primary inline-action" href="{{ url_for('create_form') }}">Создать новую форму</a>
+</section>
+
+<section class="table-card overview-table">
+    <table>
+        <thead>
+            <tr>
+                <th>№</th>
+                <th>Код формы</th>
+                <th>Наименование</th>
+                <th>Статус</th>
+                <th>Готовность</th>
+                <th>Макс. пересечение</th>
+                <th>Владелец</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for form in forms_data %}
+            <tr>
+                <td>{{ loop.index }}</td>
+                <td>{{ form.code }}</td>
+                <td><a class="table-link" href="{{ url_for('form_detail', form_id=form.id) }}">{{ form.name }}</a></td>
+                <td><span class="status-chip">{{ form.status }}</span></td>
+                <td>
+                    {% if form.traffic_light == "red" %}
+                    <span class="danger-chip">{{ form.traffic_label }}</span>
+                    {% elif form.traffic_light == "yellow" %}
+                    <span class="warning-chip">{{ form.traffic_label }}</span>
+                    {% else %}
+                    <span class="success-chip">{{ form.traffic_label }}</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if form.max_overlap >= 40 %}
+                    <span class="warning-chip">{{ form.max_overlap }}%</span>
+                    {% else %}
+                    <span class="status-chip">{{ form.max_overlap }}%</span>
+                    {% endif %}
+                </td>
+                <td>{{ form.owner }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endblock %}

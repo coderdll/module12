@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="esep-page-head">
+    <h1>ЕРАФД</h1>
+    <p>Единый реестр административных форм и данных. Здесь сосредоточены формы, их метаданные, связанный состав показателей и матрица пересечений для обязательного анализа консолидации.</p>
+</section>
+
+<section class="subnav-strip">
+    <a href="{{ url_for('module_2') }}">Обзор модуля 2</a>
+    <a href="{{ url_for('erafd') }}">ЕРАФД</a>
+    <a href="{{ url_for('sources') }}">Источники K1/K2</a>
+    <a href="{{ url_for('forms') }}">Связанные формы</a>
+</section>
+
+<section class="table-card overview-table">
+    <table>
+        <thead>
+            <tr>
+                <th>Код формы</th>
+                <th>Наименование</th>
+                <th>Статус</th>
+                <th>Показателей</th>
+                <th>Регистрация</th>
+                <th>Пакет</th>
+                <th>Макс. пересечение</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in erafd_forms %}
+            <tr>
+                <td>{{ item.code }}</td>
+                <td><a class="table-link" href="{{ url_for('form_detail', form_id=item.id) }}">{{ item.name }}</a></td>
+                <td><span class="status-chip">{{ item.status }}</span></td>
+                <td>{{ item.indicator_count }}</td>
+                <td>{{ item.registration_number or "Не зарегистрирована" }}</td>
+                <td>{{ item.package_code or "Не сформирован" }}</td>
+                <td>
+                    <span class="{% if item.requires_review %}warning-chip{% else %}status-chip{% endif %}">
+                        {{ item.max_overlap }}%
+                    </span>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+
+<section class="page-heading page-heading-compact">
+    <p class="section-kicker">Матрица пересечений</p>
+    <h2>Обязательный анализ на консолидацию</h2>
+    <p>Если коэффициент пересечения между двумя формами достигает 40% и выше, форма попадает в обязательный контур методологического анализа.</p>
+</section>
+
+<section class="table-card overview-table">
+    <table>
+        <thead>
+            <tr>
+                <th>Форма 1</th>
+                <th>Форма 2</th>
+                <th>Общие</th>
+                <th>Уникальные</th>
+                <th>Коэффициент</th>
+                <th>Решение</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in overlap_matrix %}
+            <tr>
+                <td>{{ row.left_code }} - {{ row.left_name }}</td>
+                <td>{{ row.right_code }} - {{ row.right_name }}</td>
+                <td>{{ row.common_total }}</td>
+                <td>{{ row.unique_total }}</td>
+                <td>
+                    <span class="{% if row.requires_consolidation %}warning-chip{% else %}status-chip{% endif %}">
+                        {{ row.overlap_percent }}%
+                    </span>
+                </td>
+                <td>{{ row.consolidation_model }}</td>
+            </tr>
+            {% endfor %}
+            {% if not overlap_matrix %}
+            <tr>
+                <td colspan="6">Недостаточно форм для расчета пересечений.</td>
+            </tr>
+            {% endif %}
+        </tbody>
+    </table>
+</section>
+{% endblock %}

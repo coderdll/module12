@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="module-launcher">
+    <a class="launcher-card" href="{{ url_for('module_1') }}">
+        <span class="card-label">Модуль 1</span>
+        <h2>Конструктор</h2>
+    </a>
+    <a class="launcher-card" href="{{ url_for('module_2') }}">
+        <span class="card-label">Модуль 2</span>
+        <h2>Интеграция и ЕРАФД</h2>
+    </a>
+</section>
+{% endblock %}

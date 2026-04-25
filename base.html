@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ page_title or "Модули ESEP" }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header class="esep-header">
+        <div class="esep-topbar">
+            <div class="lang-switch">
+                <span>қаз</span>
+                <span>рус</span>
+            </div>
+            <div class="topbar-title">Заполнение отчетов</div>
+            <div class="topbar-spacer"></div>
+        </div>
+
+        <nav class="esep-nav">
+            <span class="nav-disabled">Главная страница</span>
+            <span class="nav-disabled">Вход в систему</span>
+            <span class="nav-disabled">РНПО</span>
+            <span class="nav-disabled">Справка и поддержка</span>
+            <span class="nav-disabled">Статистика по госорганам</span>
+            <span class="nav-disabled">О проекте ESEP</span>
+            <a class="{% if request.endpoint == 'module_1' %}active{% endif %}" href="{{ url_for('module_1') }}">Модуль 1</a>
+            <a class="{% if request.endpoint == 'module_2' %}active{% endif %}" href="{{ url_for('module_2') }}">Модуль 2</a>
+        </nav>
+    </header>
+
+    <main class="page-shell">
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

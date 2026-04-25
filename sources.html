@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="page-heading">
+    <p class="section-kicker">Модуль 2</p>
+    <h2>Интеграция и реестр источников</h2>
+    <p>Паспортизация ведомственных ИС, готовых поставлять показатели в ESEP по API для контуров K1 и K2.</p>
+</section>
+
+<section class="detail-grid">
+    <section class="form-card">
+        <p class="card-label">Паспортизация</p>
+        <h3>Добавить ведомственную ИС</h3>
+        <form method="post" class="data-form">
+            <label for="code">Код источника</label>
+            <input id="code" name="code" type="text" placeholder="Например SRC-K2-NEW" required>
+
+            <label for="name">Наименование ИС</label>
+            <input id="name" name="name" type="text" placeholder="Например ИС новой программы" required>
+
+            <label for="owner">Владелец</label>
+            <input id="owner" name="owner" type="text" placeholder="Государственный орган" required>
+
+            <label for="api_endpoint">API endpoint</label>
+            <input id="api_endpoint" name="api_endpoint" type="text" placeholder="https://api.gov/system" required>
+
+            <label for="update_frequency">Периодичность обновления</label>
+            <input id="update_frequency" name="update_frequency" type="text" placeholder="ежедневно / ежемесячно" required>
+
+            <label for="key_field">Ключ связи</label>
+            <input id="key_field" name="key_field" type="text" placeholder="БИН/ИИН" required>
+
+            <label for="status">Статус</label>
+            <input id="status" name="status" type="text" value="Черновик">
+
+            <label for="indicator_catalog">Каталог показателей</label>
+            <textarea id="indicator_catalog" name="indicator_catalog" rows="5" placeholder="Перечень показателей, единицы измерения, частота обновления" required></textarea>
+
+            <div class="form-actions">
+                <button class="button-primary button-reset" type="submit">Сохранить источник</button>
+            </div>
+        </form>
+    </section>
+
+    <article class="info-card">
+        <p class="card-label">Интеграционный контур</p>
+        <h3>Что уже моделируется</h3>
+        <p>Паспортизированные ИС становятся частью каталога K1/K2 и подготавливают форму к автопоиску и API-интеграции.</p>
+        <p>В следующем контуре эти записи можно использовать для автозаполнения показателей при открытии периода сбора.</p>
+    </article>
+</section>
+
+<section class="table-card">
+    <table>
+        <thead>
+            <tr>
+                <th>Код</th>
+                <th>Наименование</th>
+                <th>Владелец</th>
+                <th>API</th>
+                <th>Периодичность</th>
+                <th>Ключ</th>
+                <th>Статус</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in source_rows %}
+            <tr>
+                <td>{{ row.code }}</td>
+                <td>{{ row.name }}</td>
+                <td>{{ row.owner }}</td>
+                <td>{{ row.api_endpoint }}</td>
+                <td>{{ row.update_frequency }}</td>
+                <td>{{ row.key_field }}</td>
+                <td><span class="status-chip">{{ row.status }}</span></td>
+            </tr>
+            <tr class="sub-row">
+                <td colspan="7">
+                    <strong>Каталог показателей:</strong> {{ row.indicator_catalog }}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endblock %}

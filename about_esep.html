@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="esep-page-head">
+    <h1>О проекте ESEP</h1>
+    <p>Раздел объясняет действующую платформу и то, как в нее встраиваются два новых функциональных модуля без создания отдельной системы.</p>
+</section>
+
+<section class="card-grid dashboard-grid">
+    <article class="info-card">
+        <p class="card-label">Текущий контур</p>
+        <h3>Действующая платформа ESEP</h3>
+        <p>Платформа уже обеспечивает сбор, хранение и передачу отчетов. В прототипе мы показываем, как расширить ее без разрыва действующего контура.</p>
+    </article>
+
+    <article class="info-card">
+        <p class="card-label">Предлагаемое развитие</p>
+        <h3>Два новых модуля</h3>
+        <p>После раздела «О проекте ESEP» добавлены `Модуль 1` и `Модуль 2`, которые раскрывают проектирование форм, ЕРАФД, интеграцию и оптимизацию реестра.</p>
+    </article>
+</section>
+
+<section class="table-card info-section">
+    <h2>Что добавляется в ESEP</h2>
+    <div class="mini-list">
+        <div class="mini-list-row">
+            <span>Модуль 1 «Конструктор»</span>
+            <span class="mini-meta">Формы, показатели, K1/K2/K3, E/F, BPM</span>
+        </div>
+        <div class="mini-list-row">
+            <span>Модуль 2 «Интеграция и реестр»</span>
+            <span class="mini-meta">ЕРАФД, ЭКБ, ИПГО, API, паспортизация ИС</span>
+        </div>
+    </div>
+</section>
+{% endblock %}

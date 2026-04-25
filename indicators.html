@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="page-heading">
+    <p class="section-kicker">Каталог</p>
+    <h2>Показатели</h2>
+    <p>Единый каталог показателей для форм, ЕРАФД и контуров автоматического или ручного получения.</p>
+</section>
+
+<section class="card-grid">
+    {% for indicator in indicators_data %}
+    <article class="info-card">
+        <p class="card-label">{{ indicator.code }}</p>
+        <h3>{{ indicator.name }}</h3>
+        <p>{{ indicator.description }}</p>
+        <div class="meta-row">
+            <span class="badge">Контур: {{ indicator.contour }}</span>
+            <span class="badge">Тип: {{ indicator.collection_type }}</span>
+        </div>
+    </article>
+    {% endfor %}
+</section>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="page-heading">
+    <p class="section-kicker">Новая форма</p>
+    <h2>Создать административную форму</h2>
+    <p>Новая форма попадет в модуль «Конструктор», после чего к ней можно будет добавлять показатели и запускать согласование.</p>
+</section>
+
+<section class="form-card">
+    <form method="post" class="data-form">
+        {% if error_message %}
+        <div class="error-box">{{ error_message }}</div>
+        {% endif %}
+
+        <label for="code">Код формы</label>
+        <input id="code" name="code" type="text" placeholder="Например AF-004" required>
+
+        <label for="name">Наименование формы</label>
+        <input id="name" name="name" type="text" placeholder="Введите название формы" required>
+
+        <label for="owner">Организация-владелец</label>
+        <input id="owner" name="owner" type="text" placeholder="Например БНС РК" required>
+
+        <label for="version">Версия</label>
+        <input id="version" name="version" type="text" value="1.0">
+
+        <label for="legal_basis">Нормативное основание</label>
+        <textarea id="legal_basis" name="legal_basis" rows="4" placeholder="Укажи проект приказа, методику или НПА"></textarea>
+
+        <div class="form-actions">
+            <button class="button-primary button-reset" type="submit">Сохранить форму</button>
+            <a class="button-secondary" href="{{ url_for('forms') }}">Вернуться в реестр</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

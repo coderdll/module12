@@ -1,0 +1,260 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="page-heading">
+    <p class="section-kicker">Карточка формы</p>
+    <h2>{{ form.name }}</h2>
+    <p>Код: {{ form.code }} | Статус: {{ form.status }} | Версия: {{ form.version }}</p>
+</section>
+
+<section class="traffic-panel traffic-{{ readiness.traffic_light }}">
+    <div>
+        <p class="section-kicker">Светофорная валидация</p>
+        <h2>{{ readiness.traffic_label }}</h2>
+        <p>Автоматически получаемые показатели: {{ readiness.auto_share }}%</p>
+    </div>
+    <div class="meta-row">
+        {% if readiness.traffic_light == "red" %}
+        <span class="danger-chip">Есть блокировки</span>
+        {% elif readiness.traffic_light == "yellow" %}
+        <span class="warning-chip">Есть предупреждения</span>
+        {% else %}
+        <span class="success-chip">Готово к маршруту</span>
+        {% endif %}
+    </div>
+</section>
+
+<section class="detail-grid">
+    <article class="info-card">
+        <p class="card-label">Метаданные</p>
+        <h3>Основные сведения</h3>
+        <p><strong>Владелец:</strong> {{ form.owner }}</p>
+        <p><strong>Код формы:</strong> {{ form.code }}</p>
+        <p><strong>Нормативное основание:</strong> {{ form.legal_basis or "Не заполнено" }}</p>
+        <p><strong>Регистрационный номер:</strong> {{ form.registration_number or "Еще не опубликована" }}</p>
+        <p><strong>XML/JSON пакет:</strong> {{ form.package_code or "Не сформирован" }}</p>
+        <p><strong>Публикация:</strong> {{ form.published_at or "Не опубликована" }}</p>
+    </article>
+
+    <section class="form-card">
+        <p class="card-label">Конструктор</p>
+        <h3>Добавить показатель</h3>
+        <form method="post" action="{{ url_for('add_indicator_to_form', form_id=form.id) }}" class="data-form">
+            <label for="indicator_id">Показатель из каталога</label>
+            <select id="indicator_id" name="indicator_id">
+                {% for indicator in available_indicators %}
+                <option value="{{ indicator.id }}">
+                    {{ indicator.code }} - {{ indicator.name }} ({{ indicator.contour }} / {{ indicator.collection_type }})
+                </option>
+                {% endfor %}
+            </select>
+
+            <div class="form-actions">
+                <button class="button-primary button-reset" type="submit" {% if not available_indicators %}disabled{% endif %}>
+                    Добавить показатель
+                </button>
+                <a class="button-secondary" href="{{ url_for('forms') }}">Вернуться в реестр</a>
+            </div>
+        </form>
+        {% if not available_indicators %}
+        <p class="helper-text">Все доступные показатели уже привязаны к этой форме.</p>
+        {% endif %}
+    </section>
+</section>
+
+<section class="card-grid triple-grid">
+    <article class="info-card">
+        <p class="card-label">Блокировки</p>
+        <h3>{{ readiness.blocking_issues|length }}</h3>
+        {% for issue in readiness.blocking_issues %}
+        <p>{{ issue }}</p>
+        {% endfor %}
+        {% if not readiness.blocking_issues %}
+        <p>Блокирующих нарушений нет.</p>
+        {% endif %}
+    </article>
+
+    <article class="info-card">
+        <p class="card-label">Предупреждения</p>
+        <h3>{{ readiness.warning_issues|length }}</h3>
+        {% for issue in readiness.warning_issues %}
+        <p>{{ issue }}</p>
+        {% endfor %}
+        {% if not readiness.warning_issues %}
+        <p>Предупреждений нет.</p>
+        {% endif %}
+    </article>
+
+    <article class="info-card">
+        <p class="card-label">Маршрут</p>
+        <h3>Управление статусом</h3>
+        <form method="post" action="{{ url_for('update_workflow', form_id=form.id) }}" class="data-form">
+            <label for="comment">Комментарий</label>
+            <textarea id="comment" name="comment" rows="4" placeholder="Комментарий по согласованию, доработке или публикации"></textarea>
+            <div class="form-actions">
+                {% if "submit" in readiness.next_actions %}
+                <button class="button-primary button-reset" type="submit" name="action" value="submit">Отправить на согласование</button>
+                {% endif %}
+                {% if "return" in readiness.next_actions %}
+                <button class="button-secondary button-reset" type="submit" name="action" value="return">Вернуть на доработку</button>
+                {% endif %}
+                {% if "approve" in readiness.next_actions %}
+                <button class="button-primary button-reset" type="submit" name="action" value="approve">Согласовать</button>
+                {% endif %}
+                {% if "publish" in readiness.next_actions %}
+                <button class="button-primary button-reset" type="submit" name="action" value="publish">Опубликовать в ЕРАФД</button>
+                {% endif %}
+            </div>
+        </form>
+    </article>
+</section>
+
+{% if consolidation_candidates %}
+<section class="warning-panel">
+    <p class="section-kicker">Предварительная оптимизация</p>
+    <h2>Есть формы-кандидаты на консолидацию</h2>
+    <p>Найдены пересечения >= 40%, поэтому перед согласованием форме нужен обязательный анализ на объединение, модульную структуру или перераспределение периодичности.</p>
+</section>
+{% endif %}
+
+<section class="page-heading">
+    <p class="section-kicker">Состав формы</p>
+    <h2>Показатели формы</h2>
+    <p>Для каждого показателя можно задать K1/K2/K3, E/F и обоснование по принципу register-first.</p>
+</section>
+
+<section class="indicator-stack">
+    {% for indicator in form_indicators %}
+    <article class="info-card indicator-card">
+        <div class="indicator-top">
+            <div>
+                <p class="card-label">{{ indicator.code }}</p>
+                <h3>{{ indicator.name }}</h3>
+            </div>
+            <div class="meta-row">
+                <span class="badge">Контур: {{ indicator.source_contour }}</span>
+                <span class="badge">Тип: {{ indicator.collection_type }}</span>
+            </div>
+        </div>
+
+        <p>{{ indicator.description }}</p>
+
+        {% if indicator.requires_justification %}
+        <div class="warning-box">
+            Для показателей K1/K2 при ручном сборе F требуется обоснование.
+        </div>
+        {% endif %}
+
+        <form method="post" action="{{ url_for('update_form_indicator', form_id=form.id, link_id=indicator.link_id) }}" class="indicator-edit-form">
+            <div class="settings-grid">
+                <div>
+                    <label for="source-{{ indicator.link_id }}">Контур источника</label>
+                    <select id="source-{{ indicator.link_id }}" name="source_contour">
+                        {% for option in contour_options %}
+                        <option value="{{ option }}" {% if option == indicator.source_contour %}selected{% endif %}>{{ option }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div>
+                    <label for="type-{{ indicator.link_id }}">Тип сбора</label>
+                    <select id="type-{{ indicator.link_id }}" name="collection_type">
+                        {% for option in collection_type_options %}
+                        <option value="{{ option }}" {% if option == indicator.collection_type %}selected{% endif %}>{{ option }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <label for="justification-{{ indicator.link_id }}">Обоснование</label>
+            <textarea id="justification-{{ indicator.link_id }}" name="justification" rows="4" placeholder="Опиши причину, если показатель из K1/K2 все же нужно собирать вручную.">{{ indicator.justification }}</textarea>
+
+            <div class="form-actions">
+                <button class="button-primary button-reset" type="submit">Сохранить настройки</button>
+            </div>
+        </form>
+    </article>
+    {% endfor %}
+    {% if not form_indicators %}
+    <article class="info-card">
+        <p class="card-label">Пусто</p>
+        <h3>Показатели пока не добавлены</h3>
+        <p>Добавь первый показатель через блок «Конструктор» выше.</p>
+    </article>
+    {% endif %}
+</section>
+
+<section class="page-heading">
+    <p class="section-kicker">Пересечения</p>
+    <h2>Коэффициент пересечения с другими формами</h2>
+    <p>Расчет: общие показатели / общее число уникальных показателей двух форм.</p>
+</section>
+
+<section class="table-card">
+    <table>
+        <thead>
+            <tr>
+                <th>Форма</th>
+                <th>Общие</th>
+                <th>Уникальные</th>
+                <th>Коэффициент</th>
+                <th>Решение</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in overlap_analysis %}
+            <tr>
+                <td>
+                    <a class="table-link" href="{{ url_for('form_detail', form_id=item.form_id) }}">
+                        {{ item.code }} - {{ item.name }}
+                    </a>
+                </td>
+                <td>{{ item.common_total }}</td>
+                <td>{{ item.unique_total }}</td>
+                <td>
+                    <span class="{% if item.requires_consolidation %}warning-chip{% else %}status-chip{% endif %}">
+                        {{ item.overlap_percent }}%
+                    </span>
+                </td>
+                <td>{{ item.consolidation_model }}</td>
+            </tr>
+            {% endfor %}
+            {% if not overlap_analysis %}
+            <tr>
+                <td colspan="5">Пока нет других форм для сравнения.</td>
+            </tr>
+            {% endif %}
+        </tbody>
+    </table>
+</section>
+
+<section class="page-heading">
+    <p class="section-kicker">Журнал</p>
+    <h2>События согласования и публикации</h2>
+    <p>История движения формы по маршруту BPM.</p>
+</section>
+
+<section class="event-list">
+    {% for event in approval_events %}
+    <article class="event-card">
+        <div>
+            <p class="card-label">{{ event.actor_role }}</p>
+            <h3>{{ event.action }}</h3>
+            <p>{{ event.comment }}</p>
+        </div>
+        <div class="event-meta">
+            <span>{{ event.created_at }}</span>
+        </div>
+    </article>
+    {% endfor %}
+    {% if not approval_events %}
+    <article class="event-card">
+        <div>
+            <p class="card-label">Журнал</p>
+            <h3>Событий пока нет</h3>
+            <p>После согласования или публикации форма начнет формировать историю.</p>
+        </div>
+    </article>
+    {% endif %}
+</section>
+{% endblock %}

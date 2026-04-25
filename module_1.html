@@ -1,0 +1,290 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="module-screen">
+    <div class="screen-header">
+        <div>
+            <span class="card-label">Модуль 1</span>
+            <h1>Конструктор формы</h1>
+        </div>
+        <div class="screen-actions">
+            <button class="button-primary button-reset" type="button" id="m1-new-form">Создать форму</button>
+            <button class="button-secondary button-reset" type="button" id="m1-save-draft">Сохранить черновик</button>
+            <button class="button-secondary button-reset" type="button" id="m1-send-review">Отправить на согласование</button>
+        </div>
+    </div>
+
+    <div class="module-tabs">
+        <button class="module-tab active button-reset" type="button" data-tab-target="m1-constructor">Конструктор</button>
+        <button class="module-tab button-reset" type="button" data-tab-target="m1-contours">K1/K2/K3</button>
+        <button class="module-tab button-reset" type="button" data-tab-target="m1-flk">ФЛК</button>
+        <button class="module-tab button-reset" type="button" data-tab-target="m1-approval">Согласование</button>
+        <button class="module-tab button-reset" type="button" data-tab-target="m1-package">XML/JSON</button>
+    </div>
+
+    <div class="module-statusbar">
+        <span class="status-chip" id="m1-status">Черновик</span>
+        <span class="status-chip" id="m1-package-status">Пакет не сформирован</span>
+    </div>
+
+    <section class="module-panel active" id="m1-constructor">
+        <div class="app-grid two-column">
+            <article class="app-panel">
+                <div class="panel-header">
+                    <div>
+                        <span class="card-label">Форма</span>
+                        <h2>Основные поля</h2>
+                    </div>
+                </div>
+                <div class="form-mockup">
+                    <label>Код формы<input id="m1-code" type="text" value="AF-001"></label>
+                    <label>Наименование<input id="m1-name" type="text" value="Форма Контура 3"></label>
+                    <label>Нормативное основание<input id="m1-legal" type="text" value="Проект приказа"></label>
+                    <label>Периодичность
+                        <select id="m1-period">
+                            <option>Квартальная</option>
+                            <option>Полугодовая</option>
+                            <option>Годовая</option>
+                        </select>
+                    </label>
+                </div>
+            </article>
+
+            <article class="app-panel">
+                <div class="panel-header">
+                    <div>
+                        <span class="card-label">Показатели</span>
+                        <h2>Состав формы</h2>
+                    </div>
+                    <button class="button-secondary button-reset" type="button" id="m1-add-row">Добавить показатель</button>
+                </div>
+                <table class="module-table" id="m1-indicators-table">
+                    <thead>
+                        <tr>
+                            <th>Показатель</th>
+                            <th>Контур</th>
+                            <th>E/F</th>
+                            <th>Статус</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td contenteditable="true">Численность работников</td>
+                            <td>
+                                <select class="inline-select">
+                                    <option>K2</option>
+                                    <option>K1</option>
+                                    <option>K3</option>
+                                </select>
+                            </td>
+                            <td>
+                                <select class="inline-select">
+                                    <option>E</option>
+                                    <option>F</option>
+                                </select>
+                            </td>
+                            <td><span class="success-chip">Авто</span></td>
+                        </tr>
+                        <tr>
+                            <td contenteditable="true">Участники новой программы</td>
+                            <td>
+                                <select class="inline-select">
+                                    <option>K3</option>
+                                    <option>K1</option>
+                                    <option>K2</option>
+                                </select>
+                            </td>
+                            <td>
+                                <select class="inline-select">
+                                    <option>F</option>
+                                    <option>E</option>
+                                </select>
+                            </td>
+                            <td><span class="warning-chip">Сбор</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </article>
+        </div>
+    </section>
+
+    <section class="module-panel" id="m1-contours">
+        <div class="contour-board">
+            <div class="contour-card contour-k1">
+                <strong>K1</strong>
+                <span>Регистры</span>
+                <small>Автоматически</small>
+            </div>
+            <div class="contour-card contour-k2">
+                <strong>K2</strong>
+                <span>Ведомственные ИС</span>
+                <small>После API</small>
+            </div>
+            <div class="contour-card contour-k3">
+                <strong>K3</strong>
+                <span>Первичный сбор</span>
+                <small>Через форму</small>
+            </div>
+        </div>
+    </section>
+
+    <section class="module-panel" id="m1-flk">
+        <div class="check-list">
+            <div class="check-row success" id="m1-check-meta">
+                <span>1</span>
+                <div><strong>Метаданные</strong><em>Заполнены</em></div>
+            </div>
+            <div class="check-row success">
+                <span>2</span>
+                <div><strong>Коды НСИ</strong><em>Проверены</em></div>
+            </div>
+            <div class="check-row warning" id="m1-check-overlap">
+                <span>3</span>
+                <div><strong>Пересечение с ЕРАФД</strong><em>Требует анализа</em></div>
+            </div>
+            <div class="check-row success" id="m1-check-package">
+                <span>4</span>
+                <div><strong>Контрольные соотношения</strong><em>Без ошибок</em></div>
+            </div>
+        </div>
+    </section>
+
+    <section class="module-panel" id="m1-approval">
+        <div class="flow-lane">
+            <div class="flow-step active" id="m1-step-1">
+                <strong>Методолог БНС</strong>
+                <span>Разработка</span>
+            </div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step" id="m1-step-2">
+                <strong>Юрист</strong>
+                <span>Проверка</span>
+            </div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step" id="m1-step-3">
+                <strong>Подписант</strong>
+                <span>Утверждение</span>
+            </div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step" id="m1-step-4">
+                <strong>XML/JSON</strong>
+                <span>Подготовка</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="module-panel" id="m1-package">
+        <div class="app-grid two-column">
+            <article class="app-panel">
+                <div class="panel-header">
+                    <div>
+                        <span class="card-label">Пакет</span>
+                        <h2>XML/JSON</h2>
+                    </div>
+                    <button class="button-primary button-reset" type="button" id="m1-generate-package">Сформировать пакет</button>
+                </div>
+                <div class="mini-card">
+                    <strong id="m1-package-code">XML-READY-001</strong>
+                    <span id="m1-package-text">Пакет ожидает формирования</span>
+                </div>
+            </article>
+            <article class="app-panel">
+                <div class="panel-header">
+                    <div>
+                        <span class="card-label">Лог</span>
+                        <h2>События</h2>
+                    </div>
+                </div>
+                <div class="mini-list" id="m1-log">
+                    <div class="mini-list-row"><span>Создан черновик формы</span><span class="mini-meta">09:00</span></div>
+                </div>
+            </article>
+        </div>
+    </section>
+</section>
+
+<script>
+(() => {
+  const tabs = document.querySelectorAll('[data-tab-target]');
+  const panels = document.querySelectorAll('.module-panel');
+  tabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      tabs.forEach((item) => item.classList.remove('active'));
+      panels.forEach((panel) => panel.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById(tab.dataset.tabTarget).classList.add('active');
+    });
+  });
+
+  const status = document.getElementById('m1-status');
+  const packageStatus = document.getElementById('m1-package-status');
+  const packageCode = document.getElementById('m1-package-code');
+  const packageText = document.getElementById('m1-package-text');
+  const log = document.getElementById('m1-log');
+
+  function addLog(text) {
+    const row = document.createElement('div');
+    row.className = 'mini-list-row';
+    row.innerHTML = `<span>${text}</span><span class="mini-meta">demo</span>`;
+    log.prepend(row);
+  }
+
+  document.getElementById('m1-new-form').addEventListener('click', () => {
+    document.getElementById('m1-code').value = 'AF-NEW';
+    document.getElementById('m1-name').value = 'Новая форма Контура 3';
+    document.getElementById('m1-legal').value = '';
+    status.textContent = 'Новая форма';
+    status.className = 'warning-chip';
+    addLog('Создан новый проект формы');
+  });
+
+  document.getElementById('m1-save-draft').addEventListener('click', () => {
+    status.textContent = 'Черновик';
+    status.className = 'status-chip';
+    document.querySelector('#m1-check-meta em').textContent = 'Сохранено';
+    addLog('Черновик сохранен');
+  });
+
+  document.getElementById('m1-send-review').addEventListener('click', () => {
+    status.textContent = 'На согласовании';
+    status.className = 'warning-chip';
+    document.getElementById('m1-step-1').classList.remove('active');
+    document.getElementById('m1-step-2').classList.add('active');
+    addLog('Форма отправлена на согласование');
+  });
+
+  document.getElementById('m1-generate-package').addEventListener('click', () => {
+    packageStatus.textContent = 'Пакет сформирован';
+    packageStatus.className = 'success-chip';
+    packageCode.textContent = 'XML-' + Math.random().toString(16).slice(2, 8).toUpperCase();
+    packageText.textContent = 'Готово к передаче';
+    document.getElementById('m1-step-4').classList.add('success');
+    addLog('Сформирован XML/JSON пакет');
+  });
+
+  document.getElementById('m1-add-row').addEventListener('click', () => {
+    const tbody = document.querySelector('#m1-indicators-table tbody');
+    const row = document.createElement('tr');
+    row.innerHTML = `
+      <td contenteditable="true">Новый показатель</td>
+      <td>
+        <select class="inline-select">
+          <option>K3</option>
+          <option>K1</option>
+          <option>K2</option>
+        </select>
+      </td>
+      <td>
+        <select class="inline-select">
+          <option>F</option>
+          <option>E</option>
+        </select>
+      </td>
+      <td><span class="status-chip">Добавлен</span></td>
+    `;
+    tbody.appendChild(row);
+    addLog('Добавлен новый показатель');
+  });
+})();
+</script>
+{% endblock %}
